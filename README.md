@@ -94,22 +94,32 @@ trade-off you accept.
 
 ## Run it
 
+To see the available patterns without contacting a fabric, clone the
+repository and list them.
+
 ```bash
 git clone https://github.com/usareur-af/hello-galaxy-zenoh-patterns
 cd hello-galaxy-zenoh-patterns
 
-# confirm goat can see a fabric (a context named my-goatnet shown):
-goat --context my-goatnet health    # should print a per-class health table
-
-bin/hello-zenoh A-singleton-latest   # run a pattern, narrated (active context by default)
-bin/hello-zenoh all                  # run every narrated pattern in order
-bin/hello-zenoh list                 # list the patterns
+bin/hello-zenoh list
 ```
 
-Each pattern is a folder with a `README.md` (read it cold) and a `run.sh` (the
-driver). `bin/hello-zenoh <pattern>` just runs the folder's `run.sh` with the env
-you chose (the goat CLI's active context by default; `--env <context>` picks
-another).
+Before running a pattern, check the [prerequisites](#prerequisites).
+Replace `my-goatnet` throughout with your context. Continue only if the
+health check succeeds for that context.
+
+```bash
+goat --context my-goatnet health    # should print a per-class health table
+
+bin/hello-zenoh A-singleton-latest --env my-goatnet   # run one pattern on the context checked above
+bin/hello-zenoh all --env my-goatnet   # run every narrated pattern in order
+```
+
+The listing includes seven folders. Patterns A through E each have a
+README and a `run.sh` script. The [transport comparison](docs/transport-tls-vs-quic.md)
+has a separate guide. [Control priority](patterns/control-priority/) has
+no `run.sh`. The `all` command skips that folder and runs the six scripts.
+If you omit `--env`, the driver uses the active goat context.
 
 **What needs a goatnet.** Patterns A–E and the TLS/QUIC transport demo publish
 to a running fabric, so they need a goatnet you have access to and a
@@ -155,11 +165,9 @@ volatile class is genuinely never retained.
 
 ## Contributing
 
-Each pattern is a self-contained folder with its own `README.md` and `run.sh`;
-that isolation is the teaching contract, so keep a new pattern runnable on its
-own. `shellcheck -x` any script you add. There is no test framework here on
-purpose — the runnable example is the verification.
-
+For a new runnable pattern, include a README and a standalone `run.sh`
+in its folder. Run `shellcheck -x` on any script you add and test the
+example against a suitable goatnet.
 
 ## License
 
